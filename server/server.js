@@ -6,11 +6,15 @@ import session from "express-session";
 
 // SERVER SETUP
 const app = express();
+app.set("trust proxy", 1);
 
 // Middleware
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin:
+      process.env.NODE_ENV === "production"
+        ? process.env.FRONTEND_URL
+        : "http://localhost:5173",
     credentials: true,
   }),
 );
@@ -24,7 +28,9 @@ app.use(
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     },
   }),
 );
