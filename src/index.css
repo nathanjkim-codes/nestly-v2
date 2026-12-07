@@ -1844,3 +1844,20 @@ body {
     color: black !important;
   }
 }
+
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stats-card {
+    min-width: 0;
+    width: auto;
+  }
+}
