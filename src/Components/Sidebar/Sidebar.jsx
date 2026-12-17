@@ -1,7 +1,39 @@
 import { NavLink } from "react-router-dom";
 import logo from "../../assets/logo.png";
+import { LogOut } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Sidebar() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const handleLogOut = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/auth/logout`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) {
+        setError("Failed to logout");
+        return;
+      }
+
+      navigate("/login", { replace: true });
+    } catch {
+      setError("Unable to log out");
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div className="sidebar">
       <div className="logo-area">
@@ -94,6 +126,20 @@ function Sidebar() {
             <span className="sidebar-label">Settings</span>
           </NavLink>
         </div>
+        <button
+          type="button"
+          className="sidebar-item"
+          onClick={handleLogOut}
+          disabled={loading}
+        >
+          <span className="sidebar-icon">
+            <LogOut size={20} />
+          </span>
+          <span className="sidebar-label">
+            {loading ? "Logging out..." : "Log Out"}
+          </span>
+        </button>
+        {error && <p role="alert">{error}</p>}
       </div>
     </div>
   );
